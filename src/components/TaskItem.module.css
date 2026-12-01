@@ -22,6 +22,24 @@
   cursor: pointer;
 }
 
+.edit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.edit:hover {
+  color: var(--color-text);
+}
+
 .title {
   font-weight: var(--font-weight-medium);
 }
