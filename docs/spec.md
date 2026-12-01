@@ -47,7 +47,7 @@ docs/                   requirements, spec, tasks, decisions
 AGENTS.md               rules for Codex
 ```
 
-Other files from the Amplify template (index.html, vite.config.ts, tsconfig*.json, eslint config, amplify.yml, amplify/package.json, src/index.css, public/) stay as they are. The starter `Todo` model and starter UI in `App.tsx` are replaced during the backend feature.
+Other files from the Amplify template (index.html, vite.config.ts, tsconfig*.json, eslint config, amplify.yml, amplify/package.json, public/) stay as they are. src/index.css is replaced with the design tokens and base styles from Visual style. The starter Todo model and starter UI in App.tsx are replaced during the backend feature.
 
 ## Data model
 
