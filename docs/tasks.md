@@ -37,7 +37,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - `src/lib/tasks.ts`: `groupTasks()`, `sortUpcoming()`, `sortCompleted()`, `isOverdue()`, `searchTasks()`.
     - Done when: unit tests cover every row of the Validation table and Logic rules, including due today (not overdue), undated last, spaces-only title, past date kept when unchanged.
 
-- [ ] **4. Page layout + design tokens** `feat/page-layout` (F12, N2, N3)
+- [x] **4. Page layout + design tokens** `feat/page-layout` (F12, N2, N3)
     - Design tokens as CSS variables in `src/index.css` (Visual style section); light theme only; header restyled with them.
     - Empty Upcoming and Completed cards: side by side on desktop, stacked at 375 px.
     - Done when: layout checked at 375 px and desktop; still signed in after refresh.
