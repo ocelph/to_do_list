@@ -81,7 +81,7 @@ export const data = defineData({
 - Check the enum, date and field-authorization syntax against the Amplify Gen 2 data modelling docs when implementing.
 
 ## Screens
-**Sign-in (F11, F12).** The Amplify `Authenticator` handles sign up (with email verification code), sign in, forgot password and errors. Both reset-password screens (enter email, then enter code and new password) have a "Back to Sign In" link, so a user who mistyped their email can start again; the code screen's link is a custom footer that matches the built-in link style. Signed-out users only ever see this screen. Signed-in users see the task screen. A "Sign out" button sits in the header.
+**Sign-in (F11, F12).** The Amplify `Authenticator` handles sign up (with email verification code), sign in, forgot password and errors. Both reset-password screens (enter email, then enter code and new password) have a "Back to Sign In" link, so a user who mistyped their email can start again; the code screen's link is a custom footer that matches the built-in link style. If a reset code can't be sent (for example, the account isn't confirmed yet), the user sees "We couldn't send a reset code to that email. Check the address, or finish creating your account first." instead of Cognito's raw error. Signed-out users only ever see this screen. Signed-in users see the task screen. A "Sign out" button sits in the header.
 
 **Task screen (F5 to F10, F14 to F16).** One page, top to bottom:
 
