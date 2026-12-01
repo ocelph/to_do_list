@@ -119,33 +119,35 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
         />
         {renderError("description")}
       </div>
-      <div className={styles.field}>
-        <label htmlFor={`${fieldPrefix}-status`}>Status</label>
-        <select
-          {...fieldProps("status")}
-          value={values.status}
-          onChange={(event) => {
-            const value = event.currentTarget.value;
-            const status = TASK_STATUSES.find((option) => option === value);
-            if (status !== undefined) handleFieldChange("status", status);
-          }}
-        >
-          {TASK_STATUSES.map((status) => (
-            <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-          ))}
-        </select>
-        {renderError("status")}
-      </div>
-      <div className={styles.field}>
-        <label htmlFor={`${fieldPrefix}-dueDate`}>Due date</label>
-        <input
-          {...fieldProps("dueDate")}
-          type="date"
-          min={minDueDate(task?.dueDate)}
-          value={values.dueDate}
-          onChange={(event) => handleFieldChange("dueDate", event.currentTarget.value)}
-        />
-        {renderError("dueDate")}
+      <div className={styles.fieldPair}>
+        <div className={styles.field}>
+          <label htmlFor={`${fieldPrefix}-status`}>Status</label>
+          <select
+            {...fieldProps("status")}
+            value={values.status}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              const status = TASK_STATUSES.find((option) => option === value);
+              if (status !== undefined) handleFieldChange("status", status);
+            }}
+          >
+            {TASK_STATUSES.map((status) => (
+              <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+            ))}
+          </select>
+          {renderError("status")}
+        </div>
+        <div className={styles.field}>
+          <label htmlFor={`${fieldPrefix}-dueDate`}>Due date</label>
+          <input
+            {...fieldProps("dueDate")}
+            type="date"
+            min={minDueDate(task?.dueDate)}
+            value={values.dueDate}
+            onChange={(event) => handleFieldChange("dueDate", event.currentTarget.value)}
+          />
+          {renderError("dueDate")}
+        </div>
       </div>
       {hasSaveError && (
         <p className={styles.error} role="alert">Couldn't save your task. Please try again.</p>
