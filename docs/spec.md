@@ -109,7 +109,7 @@ Design tokens live as CSS variables in src/index.css; components use only these.
 - Colours:
   - Background: soft gradient #F3F4FB to #E7EAF6
   - Surface (cards, inputs): #FFFFFF
-  - Text: #1C2135; muted text (dates, status): #6B7185
+  - Text: #1C2135; muted text (dates): #6B7185
   - Borders and dividers: #E4E6EE
   - Accent (primary buttons, checked checkbox, focus ring): navy #1F2547, white text on it
   - Danger (Overdue tag, errors, bin icon on hover): #C62828
@@ -117,7 +117,7 @@ Design tokens live as CSS variables in src/index.css; components use only these.
 - Shapes: cards 16 px radius; inputs, buttons and tags fully rounded (pill); soft card shadow.
 - Controls: 44 px tall; icon buttons 44 x 44 px with 18 to 20 px icons (inline SVG pencil and bin).
 - Checkbox: 24 px circle with a grey border; when checked, navy fill with a white tick.
-- Tags: small pills. Status in light grey, Overdue in light red with red text.
+- Tags: small pills. Status in light grey with normal text colour (muted text on grey is below AA contrast), Overdue in light red with red text.
 - Focus: 2 px navy outline with 2 px offset on every interactive element.
 - Text and muted text meet WCAG AA contrast on white.
 - The app uses a light theme only: set color-scheme: light and give every surface (cards, inputs, selects, dialog) an explicit background.
