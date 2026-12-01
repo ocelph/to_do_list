@@ -46,7 +46,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - `src/hooks/useTasks.ts`: `observeQuery()` list, create, update, delete; loading and error state; the only file calling `client.models.Task`.
     - Done when: tasks created from the browser console or a temporary button appear live in a second browser signed in as the same user.
 
-- [ ] **6. Task list** `feat/task-list` (F5, F9, F10, N2, N3)
+- [x] **6. Task list** `feat/task-list` (F5, F9, F10, N2, N3)
     - Rows with title, status tag, due date, Overdue tag, truncated description that expands on press.
     - Card headers with counts and collapse (aria-expanded); "Loading tasks…" and empty messages.
     - Done when: sections group and sort per the spec; long text wraps at 375 px with no horizontal scroll.
