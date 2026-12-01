@@ -3,6 +3,12 @@ import { todayLocal } from "./dates";
 export const TASK_STATUSES = ["TODO", "IN_PROGRESS", "COMPLETED"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  TODO: "To Do",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
+};
+
 export type TaskFields = {
   title: string;
   status: TaskStatus;
