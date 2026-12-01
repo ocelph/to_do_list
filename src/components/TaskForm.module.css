@@ -1,0 +1,69 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field label {
+  font-weight: var(--font-weight-medium);
+}
+
+.field :is(input, select, textarea),
+.actions button {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+
+.field textarea {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  resize: vertical;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions button {
+  min-width: var(--control-height);
+  cursor: pointer;
+}
+
+.actions .save {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.actions .save:disabled {
+  cursor: wait;
+}
