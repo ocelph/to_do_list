@@ -16,6 +16,10 @@
   color: var(--color-text-muted);
 }
 
+.loadError {
+  color: var(--color-danger);
+}
+
 @media (min-width: 720px) {
   .page {
     padding-inline: var(--space-5);

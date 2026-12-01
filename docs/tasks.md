@@ -16,7 +16,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
 
 ## Must
 
-- [ ] **0. Starting point check** `docs/planning` and `docs/build-tasks`
+- [x] **0. Starting point check** `docs/planning` and `docs/build-tasks`
     - Repo created from the Amplify template; Amplify build on `main` is green.
     - `npx ampx sandbox` runs and `npm run dev` shows the starter app locally.
     - `docs/requirements.md`, `docs/spec.md`, `docs/tasks.md` and `AGENTS.md` committed to `main` (`docs: add plan and agent rules`).
@@ -37,7 +37,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - `src/lib/tasks.ts`: `groupTasks()`, `sortUpcoming()`, `sortCompleted()`, `isOverdue()`, `searchTasks()`.
     - Done when: unit tests cover every row of the Validation table and Logic rules, including due today (not overdue), undated last, spaces-only title, past date kept when unchanged.
 
-- [ ] **4. Page layout + design tokens** `feat/page-layout` (F12, N2, N3)
+- [x] **4. Page layout + design tokens** `feat/page-layout` (F12, N2, N3)
     - Design tokens as CSS variables in `src/index.css` (Visual style section); light theme only; header restyled with them.
     - Empty Upcoming and Completed cards: side by side on desktop, stacked at 375 px.
     - Done when: layout checked at 375 px and desktop; still signed in after refresh.

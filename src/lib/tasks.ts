@@ -12,6 +12,8 @@ export type TaskFields = {
   completedAt?: string | null;
 };
 
+export type TaskSaveInput = Pick<TaskFields, "title" | "description" | "status" | "dueDate">;
+
 export function groupTasks<T extends Pick<TaskFields, "status">>(
   tasks: readonly T[],
 ): { upcoming: T[]; completed: T[] } {
@@ -77,4 +79,18 @@ export function completedAtFor(
   if (nextStatus !== "COMPLETED") return null;
   if (existingTask?.status === "COMPLETED") return existingTask.completedAt ?? null;
   return (now ?? new Date()).toISOString();
+}
+
+export function toTaskPayload(
+  input: TaskSaveInput,
+  existingTask?: Pick<TaskFields, "status" | "completedAt">,
+  now?: Date,
+) {
+  return {
+    title: input.title.trim(),
+    description: input.description === "" ? null : input.description,
+    status: input.status,
+    dueDate: input.dueDate === "" ? null : input.dueDate,
+    completedAt: completedAtFor(input.status, existingTask, now),
+  };
 }

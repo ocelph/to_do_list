@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-react";
 import { fetchUserAttributes } from "aws-amplify/auth";
 import { AppHeader } from "./components/AppHeader";
+import { DevTaskPanel } from "./components/DevTaskPanel";
 import { TaskSection } from "./components/TaskSection";
+import { useTasks, type Task } from "./hooks/useTasks";
+import { groupTasks, sortCompleted, sortUpcoming } from "./lib/tasks";
 import styles from "./App.module.css";
 
 const AUTHENTICATOR_COMPONENTS = {
@@ -22,6 +25,7 @@ const AUTHENTICATOR_COMPONENTS = {
 };
 
 function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
+  const { tasks, isLoading, loadError, createTask, updateTask, deleteTask } = useTasks();
   const [email, setEmail] = useState<string>();
   const [hasEmailError, setHasEmailError] = useState(false);
 
@@ -42,17 +46,35 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     };
   }, []);
 
+  const { upcoming, completed } = groupTasks(tasks);
+
+  function renderSection(sectionTasks: Task[], emptyMessage: string) {
+    if (isLoading) return <p className={styles.emptyMessage}>Loading tasks…</p>;
+    if (loadError) return null;
+    if (!sectionTasks.length) return <p className={styles.emptyMessage}>{emptyMessage}</p>;
+    return <ul>{sectionTasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>;
+  }
+
   return (
     <main className={styles.page}>
       <AppHeader email={email} hasEmailError={hasEmailError} onSignOut={onSignOut} />
+      {loadError && <p className={styles.loadError} role="alert">{loadError}</p>}
       <div className={styles.sections}>
         <TaskSection heading="Upcoming">
-          <p className={styles.emptyMessage}>No upcoming tasks</p>
+          {renderSection(sortUpcoming(upcoming), "No upcoming tasks")}
         </TaskSection>
         <TaskSection heading="Completed">
-          <p className={styles.emptyMessage}>No completed tasks yet</p>
+          {renderSection(sortCompleted(completed), "No completed tasks yet")}
         </TaskSection>
       </div>
+      {import.meta.env.DEV && (
+        <DevTaskPanel
+          tasks={tasks}
+          createTask={createTask}
+          updateTask={updateTask}
+          deleteTask={deleteTask}
+        />
+      )}
     </main>
   );
 }

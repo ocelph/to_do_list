@@ -6,6 +6,7 @@ import {
   searchTasks,
   sortCompleted,
   sortUpcoming,
+  toTaskPayload,
 } from "./tasks";
 
 describe("groupTasks", () => {
@@ -118,5 +119,49 @@ describe("searchTasks", () => {
     const result = searchTasks(tasks, query);
     expect(result).toEqual(tasks);
     expect(result).not.toBe(tasks);
+  });
+});
+
+describe("toTaskPayload", () => {
+  const input = { title: "  Buy milk  ", status: "TODO" } as const;
+  const now = new Date("2026-12-02T07:30:00Z");
+  const completed = {
+    title: "Buy milk",
+    description: "  Oat milk  ",
+    status: "COMPLETED",
+    dueDate: "2026-12-03",
+    completedAt: "2026-12-01T12:00:00Z",
+  } as const;
+
+  it("trims the title and clears empty optional fields", () => {
+    expect(toTaskPayload({ ...input, description: "", dueDate: "" })).toEqual({
+      title: "Buy milk",
+      description: null,
+      status: "TODO",
+      dueDate: null,
+      completedAt: null,
+    });
+  });
+
+  it("stamps a task created as completed", () => {
+    expect(toTaskPayload({ ...input, status: "COMPLETED" }, undefined, now).completedAt)
+      .toBe(now.toISOString());
+  });
+
+  it("stamps a task moving from To Do to Completed", () => {
+    expect(toTaskPayload({ ...input, status: "COMPLETED" }, input, now).completedAt)
+      .toBe(now.toISOString());
+  });
+
+  it("keeps completedAt and other fields when only a completed task's title changes", () => {
+    expect(toTaskPayload({ ...completed, title: "  Buy oat milk  " }, completed, now)).toEqual({
+      ...completed,
+      title: "Buy oat milk",
+    });
+  });
+
+  it("clears completedAt when moving a completed task back to To Do", () => {
+    expect(toTaskPayload({ ...completed, status: "TODO" }, completed, now).completedAt)
+      .toBeNull();
   });
 });
