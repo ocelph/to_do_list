@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  STATUS_LABELS,
   completedAtFor,
   groupTasks,
   isOverdue,
@@ -8,6 +9,14 @@ import {
   sortUpcoming,
   toTaskPayload,
 } from "./tasks";
+
+it("maps each task status to its display label", () => {
+  expect(STATUS_LABELS).toEqual({
+    TODO: "To Do",
+    IN_PROGRESS: "In Progress",
+    COMPLETED: "Completed",
+  });
+});
 
 describe("groupTasks", () => {
   it("keeps To Do and In Progress in Upcoming and Completed separate", () => {
