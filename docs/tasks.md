@@ -27,7 +27,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - `Authenticator` wrapper, minimal header (app name, signed-in email, Sign out), placeholder body.
     - Done when: sandbox deploys without errors; sign up (with code), sign in, refresh and sign out work; build and lint pass; merged to `main` and the Amplify build is green.
 
-- [ ] **2. Test setup** `chore/vitest-setup` (N8)
+- [x] **2. Test setup** `chore/vitest-setup` (N8)
     - Add Vitest and an `npm test` script. This adds a dependency, so Codex should ask first (AGENTS.md); approve Vitest as the spec names it.
     - Done when: `npm test` runs with one passing placeholder test.
 
