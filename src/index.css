@@ -47,6 +47,9 @@
   --amplify-colors-primary-80: var(--color-accent);
   --amplify-colors-primary-90: #191E3B;
   --amplify-colors-primary-100: #14182F;
+  --amplify-colors-font-error: var(--color-danger);
+  --amplify-colors-border-error: var(--color-danger);
+  --amplify-colors-background-error: var(--color-danger-bg);
 }
 
 [data-amplify-authenticator] {
