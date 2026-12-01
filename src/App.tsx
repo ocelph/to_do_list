@@ -1,32 +1,62 @@
 import { useEffect, useState } from "react";
-import type { Schema } from "../amplify/data/resource";
-import { generateClient } from "aws-amplify/data";
+import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-react";
+import { fetchUserAttributes } from "aws-amplify/auth";
 
-const client = generateClient<Schema>();
+const AUTHENTICATOR_COMPONENTS = {
+  ConfirmResetPassword: {
+    Footer() {
+      const { toSignIn } = useAuthenticator();
 
-function App() {
-  const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
+      return (
+        <Flex justifyContent="center">
+          <Button type="button" variation="link" size="small" onClick={() => toSignIn()}>
+            Back to Sign In
+          </Button>
+        </Flex>
+      );
+    },
+  },
+};
+
+function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
+  const [email, setEmail] = useState<string>();
+  const [hasEmailError, setHasEmailError] = useState(false);
 
   useEffect(() => {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data) => setTodos([...data.items]),
-    });
-  }, []);
+    let isMounted = true;
 
-  function createTodo() {
-    client.models.Todo.create({ content: window.prompt("Todo content") });
-  }
+    fetchUserAttributes()
+      .then(({ email }) => {
+        if (isMounted) setEmail(email);
+      })
+      .catch((error: unknown) => {
+        console.error("Could not load signed-in email", error);
+        if (isMounted) setHasEmailError(true);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <main>
-      <h1>My todos</h1>
-      <button onClick={createTodo}>+ new</button>
-      <ul>
-        {todos.map((todo) => (
-          <li key={todo.id}>{todo.content}</li>
-        ))}
-      </ul>
+      <header>
+        <h1>Task Manager</h1>
+        {email && <p>{email}</p>}
+        {hasEmailError && <p>Couldn't load your email address.</p>}
+        <button type="button" onClick={onSignOut}>Sign out</button>
+      </header>
+      <p>Your tasks will appear here.</p>
     </main>
+  );
+}
+
+function App() {
+  return (
+    <Authenticator components={AUTHENTICATOR_COMPONENTS}>
+      {({ signOut }) => <SignedInView onSignOut={signOut} />}
+    </Authenticator>
   );
 }
 
