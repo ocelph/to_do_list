@@ -88,17 +88,40 @@ export const data = defineData({
 
 1. Header: app name, signed-in email, Sign out.
 2. A "+ New task" button. Pressing it expands the task form inline, just below the button (no modal). Save or Cancel collapses it again.
-3. Search box (F16) and sort controls (F15).
-4. **Upcoming** section: To Do + In Progress tasks. When empty, shows "No upcoming tasks".
-5. **Completed** section: Completed tasks. When empty, shows "No completed tasks yet".
+3. Search box (F16).
+4. **Upcoming** card: To Do + In Progress tasks. When empty, shows "No upcoming tasks".
+5. **Completed** card: Completed tasks. When empty, shows "No completed tasks yet".
 
-**Layout (N2).** Single column, centred, max width about 720 px on desktop; on phones, the row's Edit and Delete buttons wrap to a second line under the title, aligned to the right.
+Each card has a header showing its name, task count and sort control (F15), e.g. "Upcoming (5)". Pressing the header collapses the card to just its header; pressing again expands it. Both cards start expanded on every page load. The header is a button with aria-expanded and an arrow (▾ open, ▸ collapsed). While searching, counts show matching tasks.
 
-Each task row shows title, status, due date (if any), an "Overdue" tag when it applies (F10), a one-click checkbox to mark it complete (F7), Edit and Delete. The checkbox has no visible text; it has an accessible label for screen readers, e.g. aria-label "Mark 'Buy milk' complete", and a clickable area of at least 44 px. Description shows under the title (truncated in the list with "...", full in the edit form or when the user presses the row, which expands to show the full description; pressing again collapses it). The expand control is a real button so it works with the keyboard, and pressing the checkbox, Edit or Delete does not expand the row.
+**Layout (N2).** On tablet and desktop, the two cards sit side by side (Upcoming left, Completed right) inside a centred container, max width about 1100 px. On phones they stack, Upcoming first.
+
+Each task row shows title, status, due date (if any), an "Overdue" tag when it applies (F10), a one-click checkbox to mark it complete (F7), Edit (pencil icon) and Delete (bin icon) as icon-only buttons, each with an aria-label naming the task, a hover tooltip, and a tap area of at least 44 px. The checkbox has no visible text; it has an accessible label for screen readers, e.g. aria-label "Mark 'Buy milk' complete", and a clickable area of at least 44 px. Description shows under the title (truncated in the list with "...", full in the edit form or when the user presses the row, which expands to show the full description; pressing again collapses it). The expand control is a real button so it works with the keyboard, and pressing the checkbox, Edit or Delete does not expand the row.
 
 **Task form (F1 to F4, F6).** Used for both create and edit. For create it opens under the "+ New task" button; for edit it replaces that task's row in place. Fields: title (maxLength 120), description (maxLength 1000), status (dropdown, defaults to To Do), due date (date input, min = today, except when editing a task whose saved date is already in the past). Buttons: Save and Cancel. Errors show next to the field they belong to. Only one form is open at a time; opening another closes the current one (unsaved input is discarded).
 
-**Delete (F8).** Asks "Delete this task? This can't be undone." with Cancel and Delete. Nothing is deleted until the user confirms.
+**Delete (F8).** Pressing the bin opens a modal dialog (native `<dialog>` with `showModal()`, `role="alertdialog"`, `aria-modal`, `aria-labelledby` on the title and `aria-describedby` on the message): `Delete this task? '<title>' will be permanently deleted.` with Cancel and Delete buttons. Focus starts on Cancel and stays inside the dialog; Escape, Cancel or clicking the backdrop closes it without deleting; on close, focus returns to the bin button (or to "+ New task" after a delete). Nothing is deleted until the user confirms.
+
+## Visual style
+
+Design tokens live as CSS variables in src/index.css; components use only these.
+
+- Font: system font stack (system-ui, -apple-system, Segoe UI, Roboto, sans-serif). Sizes 14 / 16 / 20 / 28 px; weights 400 / 500 / 600.
+- Colours:
+  - Background: soft gradient #F3F4FB to #E7EAF6
+  - Surface (cards, inputs): #FFFFFF
+  - Text: #1C2135; muted text (dates, status): #6B7185
+  - Borders and dividers: #E4E6EE
+  - Accent (primary buttons, checked checkbox, focus ring): navy #1F2547, white text on it
+  - Danger (Overdue tag, errors, bin icon on hover): #C62828
+- Spacing: only 4, 8, 12, 16, 24, 32 px.
+- Shapes: cards 16 px radius; inputs, buttons and tags fully rounded (pill); soft card shadow.
+- Controls: 44 px tall; icon buttons 44 x 44 px with 18 to 20 px icons (inline SVG pencil and bin).
+- Checkbox: 24 px circle with a grey border; when checked, navy fill with a white tick.
+- Tags: small pills. Status in light grey, Overdue in light red with red text.
+- Focus: 2 px navy outline with 2 px offset on every interactive element.
+- Text and muted text meet WCAG AA contrast on white.
+- The app uses a light theme only: set color-scheme: light and give every surface (cards, inputs, selects, dialog) an explicit background.
 
 ## Validation (N4)
 
