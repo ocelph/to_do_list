@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-react";
 import { fetchUserAttributes } from "aws-amplify/auth";
+import { AppHeader } from "./components/AppHeader";
+import { TaskSection } from "./components/TaskSection";
+import styles from "./App.module.css";
 
 const AUTHENTICATOR_COMPONENTS = {
   ConfirmResetPassword: {
@@ -40,14 +43,16 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   }, []);
 
   return (
-    <main>
-      <header>
-        <h1>Task Manager</h1>
-        {email && <p>{email}</p>}
-        {hasEmailError && <p>Couldn't load your email address.</p>}
-        <button type="button" onClick={onSignOut}>Sign out</button>
-      </header>
-      <p>Your tasks will appear here.</p>
+    <main className={styles.page}>
+      <AppHeader email={email} hasEmailError={hasEmailError} onSignOut={onSignOut} />
+      <div className={styles.sections}>
+        <TaskSection heading="Upcoming">
+          <p className={styles.emptyMessage}>No upcoming tasks</p>
+        </TaskSection>
+        <TaskSection heading="Completed">
+          <p className={styles.emptyMessage}>No completed tasks yet</p>
+        </TaskSection>
+      </div>
     </main>
   );
 }
