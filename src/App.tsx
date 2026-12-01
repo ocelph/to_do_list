@@ -3,6 +3,7 @@ import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-r
 import { fetchUserAttributes } from "aws-amplify/auth";
 import { AppHeader } from "./components/AppHeader";
 import { DevTaskPanel } from "./components/DevTaskPanel";
+import { TaskList } from "./components/TaskList";
 import { TaskSection } from "./components/TaskSection";
 import { useTasks, type Task } from "./hooks/useTasks";
 import { groupTasks, sortCompleted, sortUpcoming } from "./lib/tasks";
@@ -47,12 +48,13 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   }, []);
 
   const { upcoming, completed } = groupTasks(tasks);
+  const hasLoadedTasks = !isLoading && !loadError;
 
   function renderSection(sectionTasks: Task[], emptyMessage: string) {
     if (isLoading) return <p className={styles.emptyMessage}>Loading tasks…</p>;
     if (loadError) return null;
     if (!sectionTasks.length) return <p className={styles.emptyMessage}>{emptyMessage}</p>;
-    return <ul>{sectionTasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>;
+    return <TaskList tasks={sectionTasks} />;
   }
 
   return (
@@ -60,10 +62,10 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
       <AppHeader email={email} hasEmailError={hasEmailError} onSignOut={onSignOut} />
       {loadError && <p className={styles.loadError} role="alert">{loadError}</p>}
       <div className={styles.sections}>
-        <TaskSection heading="Upcoming">
+        <TaskSection heading="Upcoming" count={hasLoadedTasks ? upcoming.length : undefined}>
           {renderSection(sortUpcoming(upcoming), "No upcoming tasks")}
         </TaskSection>
-        <TaskSection heading="Completed">
+        <TaskSection heading="Completed" count={hasLoadedTasks ? completed.length : undefined}>
           {renderSection(sortCompleted(completed), "No completed tasks yet")}
         </TaskSection>
       </div>
