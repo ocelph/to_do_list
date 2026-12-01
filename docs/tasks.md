@@ -22,7 +22,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - `docs/requirements.md`, `docs/spec.md`, `docs/tasks.md` and `AGENTS.md` committed to `main` (`docs: add plan and agent rules`).
     - `.gitignore` covers `.env*`, `amplify_outputs.json`, `.amplify/` (N6).
 
-- [ ] **1. Task model + owner-only access + sign-in screen** `feat/task-model-auth` (F11, F13, N5, N1, N6)
+- [x] **1. Task model + owner-only access + sign-in screen** `feat/task-model-auth` (F11, F13, N5, N1, N6)
     - Replace `Todo` with the `Task` model and `TaskStatus` enum from the spec; read-only `owner` field; API key mode removed; Cognito email login.
     - `Authenticator` wrapper, minimal header (app name, signed-in email, Sign out), placeholder body.
     - Done when: sandbox deploys without errors; sign up (with code), sign in, refresh and sign out work; build and lint pass; merged to `main` and the Amplify build is green.
