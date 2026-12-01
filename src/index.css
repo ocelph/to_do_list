@@ -65,6 +65,20 @@
   padding-inline: var(--space-4);
 }
 
+[data-amplify-authenticator] :is(.amplify-input, .amplify-passwordfield .amplify-field-group__control) {
+  --amplify-components-fieldcontrol-focus-box-shadow: none;
+  --amplify-components-fieldcontrol-error-focus-box-shadow: none;
+  --amplify-components-input-focus-border-color: var(--amplify-components-input-border-color);
+  --amplify-components-button-focus-box-shadow: none;
+  --amplify-components-button-outlined-error-focus-box-shadow: none;
+  --amplify-components-button-focus-border-color: var(--amplify-components-button-border-color);
+}
+
+[data-amplify-authenticator] :is(.amplify-input, .amplify-passwordfield .amplify-field-group__control):focus {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
 [data-amplify-authenticator] [data-amplify-router] {
   border-radius: var(--radius-card);
   overflow: hidden;
