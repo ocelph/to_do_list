@@ -31,7 +31,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - Add Vitest and an `npm test` script. This adds a dependency, so Codex should ask first (AGENTS.md); approve Vitest as the spec names it.
     - Done when: `npm test` runs with one passing placeholder test.
 
-- [ ] **3. Pure logic + tests** `feat/task-logic` (F1–F4, F9, F10, F14, F16, N4, N8)
+- [x] **3. Pure logic + tests** `feat/task-logic` (F1–F4, F9, F10, F14, F16, N4, N8)
     - `src/lib/dates.ts`: `todayLocal()`, date formatting.
     - `src/lib/validation.ts`: `validateTask(input, existingTask?)` exactly as the Validation table in the spec.
     - `src/lib/tasks.ts`: `groupTasks()`, `sortUpcoming()`, `sortCompleted()`, `isOverdue()`, `searchTasks()`.
