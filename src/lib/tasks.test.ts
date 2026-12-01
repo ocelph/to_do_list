@@ -7,8 +7,47 @@ import {
   searchTasks,
   sortCompleted,
   sortUpcoming,
+  toFormValues,
   toTaskPayload,
 } from "./tasks";
+
+describe("toFormValues", () => {
+  it("starts a new task with empty fields and To Do status", () => {
+    expect(toFormValues()).toEqual({
+      title: "",
+      description: "",
+      status: "TODO",
+      dueDate: "",
+    });
+  });
+
+  it("preserves an existing task's editable values", () => {
+    const task = {
+      title: "Buy milk",
+      description: "First line\nSecond line",
+      status: "IN_PROGRESS",
+      dueDate: "2026-12-01",
+      createdAt: "2026-11-30T12:00:00Z",
+    } as const;
+
+    expect(toFormValues(task)).toEqual({
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      dueDate: task.dueDate,
+    });
+  });
+
+  it.each([null, undefined])("converts optional fields with value %j to empty strings", (value) => {
+    const task = { title: "Buy milk", status: "COMPLETED", description: value, dueDate: value } as const;
+    expect(toFormValues(task)).toEqual({
+      title: task.title,
+      description: "",
+      status: task.status,
+      dueDate: "",
+    });
+  });
+});
 
 it("maps each task status to its display label", () => {
   expect(STATUS_LABELS).toEqual({

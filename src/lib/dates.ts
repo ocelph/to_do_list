@@ -12,6 +12,11 @@ export function todayLocal(): string {
   return `${year}-${month}-${day}`;
 }
 
+export function minDueDate(savedDueDate?: string | null): string {
+  const today = todayLocal();
+  return savedDueDate && savedDueDate < today ? savedDueDate : today;
+}
+
 export function formatDueDate(dueDate: string): string {
   const [year, month, day] = dueDate.split("-").map(Number);
   const date = new Date(0);
