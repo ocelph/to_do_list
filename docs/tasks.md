@@ -16,7 +16,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
 
 ## Must
 
-- [ ] **0. Starting point check** `docs/planning` and `docs/build-tasks`
+- [x] **0. Starting point check** `docs/planning` and `docs/build-tasks`
     - Repo created from the Amplify template; Amplify build on `main` is green.
     - `npx ampx sandbox` runs and `npm run dev` shows the starter app locally.
     - `docs/requirements.md`, `docs/spec.md`, `docs/tasks.md` and `AGENTS.md` committed to `main` (`docs: add plan and agent rules`).
