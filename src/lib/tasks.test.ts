@@ -1,0 +1,122 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  completedAtFor,
+  groupTasks,
+  isOverdue,
+  searchTasks,
+  sortCompleted,
+  sortUpcoming,
+} from "./tasks";
+
+describe("groupTasks", () => {
+  it("keeps To Do and In Progress in Upcoming and Completed separate", () => {
+    const todo = { status: "TODO", id: "a" } as const;
+    const inProgress = { status: "IN_PROGRESS", id: "b" } as const;
+    const completed = { status: "COMPLETED", id: "c" } as const;
+    expect(groupTasks([todo, completed, inProgress])).toEqual({
+      upcoming: [todo, inProgress],
+      completed: [completed],
+    });
+  });
+});
+
+describe("isOverdue", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 2, 7, 30));
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it.each(["TODO", "IN_PROGRESS"] as const)("marks yesterday overdue for %s", (status) => {
+    expect(isOverdue({ status, dueDate: "2026-12-01" })).toBe(true);
+  });
+
+  it.each(["2026-12-02", "2026-12-03", "", null, undefined])(
+    "does not mark due date %j overdue",
+    (dueDate) => expect(isOverdue({ status: "TODO", dueDate })).toBe(false),
+  );
+
+  it("does not mark completed tasks overdue", () => {
+    expect(isOverdue({ status: "COMPLETED", dueDate: "2026-12-01" })).toBe(false);
+  });
+});
+
+describe("sortUpcoming", () => {
+  it("sorts by due date, puts undated tasks last, and breaks ties by parsed creation time", () => {
+    const older = { dueDate: "2026-12-03", createdAt: "2026-12-01T12:00:00Z" };
+    const newer = { dueDate: "2026-12-03", createdAt: "2026-12-01T12:00:00.100Z" };
+    const earliest = { dueDate: "2026-12-02", createdAt: newer.createdAt };
+    const undated = { dueDate: null, createdAt: older.createdAt };
+    const input = Object.freeze([undated, newer, earliest, older]);
+
+    const result = sortUpcoming(input);
+    expect(result).toEqual([earliest, older, newer, undated]);
+    expect(result).not.toBe(input);
+    expect(input).toEqual([undated, newer, earliest, older]);
+  });
+});
+
+describe("sortCompleted", () => {
+  it("sorts parsed timestamps newest first, preserves ties, and puts missing timestamps last", () => {
+    const older = { id: "a", completedAt: "2026-12-01T12:00:00Z" };
+    const newer = { id: "b", completedAt: "2026-12-01T12:00:00.100Z" };
+    const sameTime = { id: "c", completedAt: "2026-12-01T12:00:00.000Z" };
+    const missing = { id: "d", completedAt: null };
+    const input = Object.freeze([missing, sameTime, older, newer]);
+
+    const result = sortCompleted(input);
+    expect(result).toEqual([newer, sameTime, older, missing]);
+    expect(result).not.toBe(input);
+    expect(input).toEqual([missing, sameTime, older, newer]);
+  });
+});
+
+describe("completedAtFor", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const completed = { status: "COMPLETED", completedAt: "2026-12-01T12:00:00Z" } as const;
+
+  it("stamps the current instant when a task is created completed", () => {
+    const now = new Date(2026, 11, 2, 7, 30);
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    expect(completedAtFor("COMPLETED")).toBe(now.toISOString());
+  });
+
+  it("stamps an existing task when its status becomes completed", () => {
+    const now = new Date(2026, 11, 2, 7, 30);
+    expect(completedAtFor("COMPLETED", { status: "IN_PROGRESS" }, now)).toBe(now.toISOString());
+  });
+
+  it("preserves the timestamp when a completed task stays completed", () => {
+    expect(completedAtFor("COMPLETED", completed)).toBe(completed.completedAt);
+  });
+
+  it.each(["TODO", "IN_PROGRESS"] as const)("clears completion when saving as %s", (status) => {
+    expect(completedAtFor(status, completed)).toBeNull();
+    expect(completedAtFor(status)).toBeNull();
+  });
+});
+
+describe("searchTasks", () => {
+  const titleMatch = { title: "Buy Milk", description: null };
+  const descriptionMatch = { title: "Groceries", description: "Oat milk" };
+  const unrelated = { title: "Read a book" };
+  const tasks = Object.freeze([titleMatch, unrelated, descriptionMatch]);
+
+  it("matches either field case-insensitively and trims the query", () => {
+    expect(searchTasks(tasks, "  MiLK  ")).toEqual([titleMatch, descriptionMatch]);
+    expect(tasks).toEqual([titleMatch, unrelated, descriptionMatch]);
+  });
+
+  it("returns an empty array when nothing matches", () => {
+    expect(searchTasks(tasks, "coffee")).toEqual([]);
+  });
+
+  it.each(["", "  "])("returns a new array with all tasks for query %j", (query) => {
+    const result = searchTasks(tasks, query);
+    expect(result).toEqual(tasks);
+    expect(result).not.toBe(tasks);
+  });
+});
