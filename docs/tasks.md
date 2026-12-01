@@ -42,7 +42,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - Empty Upcoming and Completed cards: side by side on desktop, stacked at 375 px.
     - Done when: layout checked at 375 px and desktop; still signed in after refresh.
 
-- [ ] **5. Data hook** `feat/use-tasks` (F5, F13, N3)
+- [x] **5. Data hook** `feat/use-tasks` (F5, F13, N3)
     - `src/hooks/useTasks.ts`: `observeQuery()` list, create, update, delete; loading and error state; the only file calling `client.models.Task`.
     - Done when: tasks created from the browser console or a temporary button appear live in a second browser signed in as the same user.
 
