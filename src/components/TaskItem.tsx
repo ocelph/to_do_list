@@ -1,8 +1,14 @@
 import { useState, type Ref } from "react";
 import type { Task } from "../hooks/useTasks";
 import { formatDueDate } from "../lib/dates";
-import { isOverdue, STATUS_LABELS } from "../lib/tasks";
+import { isOverdue, STATUS_LABELS, type TaskStatus } from "../lib/tasks";
 import styles from "./TaskItem.module.css";
+
+const STATUS_CLASSES: Record<TaskStatus, string> = {
+  TODO: styles.todo,
+  IN_PROGRESS: styles.inProgress,
+  COMPLETED: styles.completed,
+};
 
 type TaskItemProps = {
   task: Task;
@@ -26,11 +32,6 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
           {description}
         </span>
       )}
-      <span className={styles.details}>
-        <span className={styles.status}>{STATUS_LABELS[status]}</span>
-        {dueDate && <time className={styles.dueDate} dateTime={dueDate}>Due {formatDueDate(dueDate)}</time>}
-        {isOverdue(task) && <span className={styles.overdue}>Overdue</span>}
-      </span>
     </>
   );
 
@@ -48,6 +49,11 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
       ) : (
         <div className={styles.content}>{content}</div>
       )}
+      <div className={styles.details}>
+        <span className={`${styles.status} ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>
+        {isOverdue(task) && <span className={styles.overdue}>Overdue</span>}
+        {dueDate && <time className={styles.dueDate} dateTime={dueDate}>Due {formatDueDate(dueDate)}</time>}
+      </div>
       <button
         className={styles.edit}
         type="button"
