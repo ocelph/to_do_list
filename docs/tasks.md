@@ -51,7 +51,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - Card headers with counts and collapse (aria-expanded); "Loading tasks…" and empty messages.
     - Done when: sections group and sort per the spec; long text wraps at 375 px with no horizontal scroll.
 
-- [ ] **7. Create + edit form** `feat/task-form` (F1–F4, F6, N4)
+- [x] **7. Create + edit form** `feat/task-form` (F1–F4, F6, N4)
     - "+ New task" opens the form inline; Edit (pencil) replaces the row; one form open at a time.
     - Uses `validateTask()`; errors next to fields; Save disabled while saving; input kept on API error.
     - Done when: every Validation rule shows its message; editing only the title of a task with a past due date saves.

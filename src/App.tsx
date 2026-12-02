@@ -7,7 +7,7 @@ import { TaskForm } from "./components/TaskForm";
 import { TaskList } from "./components/TaskList";
 import { TaskSection } from "./components/TaskSection";
 import { useTasks, type Task } from "./hooks/useTasks";
-import { groupTasks, sortCompleted, sortUpcoming, type TaskFormValues } from "./lib/tasks";
+import { groupTasks, sortCompleted, sortUpcoming, statusForCompleteToggle, type TaskFormValues } from "./lib/tasks";
 import styles from "./App.module.css";
 
 const AUTHENTICATOR_COMPONENTS = {
@@ -31,11 +31,17 @@ type CreateForm = { type: "create" };
 type EditForm = { type: "edit"; taskId: string };
 type OpenForm = CreateForm | EditForm;
 
-type EditFocus = {
+type RowFocus = {
   taskId: string;
+} & ({
+  target: "edit";
   isCompleted?: boolean;
-  focusedButton?: HTMLButtonElement;
-};
+  focusedControl?: HTMLElement;
+} | {
+  target: "complete";
+  isCompleted: boolean;
+  source: HTMLInputElement;
+});
 
 function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   const { tasks, isLoading, loadError, createTask, updateTask } = useTasks();
@@ -44,7 +50,9 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   const [openForm, setOpenForm] = useState<OpenForm | null>(null);
   const activeForm = useRef<OpenForm | null>(null);
   const editButtons = useRef(new Map<string, HTMLButtonElement>());
-  const editFocus = useRef<EditFocus | null>(null);
+  const completeInputs = useRef(new Map<string, HTMLInputElement>());
+  const rowFocus = useRef<RowFocus | null>(null);
+  const [savedToggleFocus, setSavedToggleFocus] = useState<RowFocus | null>(null);
   const newTaskButton = useRef<HTMLButtonElement>(null);
   const createFormId = useId();
 
@@ -65,6 +73,19 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     };
   }, []);
 
+  useEffect(() => {
+    function handleFocusIn(event: FocusEvent) {
+      const request = rowFocus.current;
+      // Cancel even if the control the user moved to disappears before the save finishes.
+      if (request?.target === "complete" && event.target !== request.source && event.target !== document.body) {
+        rowFocus.current = null;
+      }
+    }
+
+    document.addEventListener("focusin", handleFocusIn);
+    return () => document.removeEventListener("focusin", handleFocusIn);
+  }, []);
+
   const { upcoming, completed } = groupTasks(tasks);
   const hasLoadedTasks = !isLoading && !loadError;
   const createForm = openForm?.type === "create" ? openForm : null;
@@ -74,40 +95,49 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     setOpenForm(null); // Close the form when the task was deleted elsewhere.
   }
 
-  // Restore focus after closing the form, then check again if observeQuery moves the row
-  // to the other card after updateTask resolves.
+  // Restore Edit focus on close and again if observeQuery moves the row.
+  // For completion, wait for both the save and the snapshot so focus goes straight to the destination.
   useLayoutEffect(() => {
     if (!openForm && activeForm.current?.type === "edit") {
       activeForm.current = null;
       newTaskButton.current?.focus();
     }
 
-    const request = editFocus.current;
-    if (!request || openForm) return;
-    // Stop if the user moved focus. A moved row can leave focus on the page body.
+    const request = rowFocus.current;
+    if (!request) return;
+    if (request.target === "edit" && openForm) return;
+
+    const previous = request.target === "edit" ? request.focusedControl : request.source;
+    // Stop if focus moved elsewhere. Unmounting a row can leave focus on the page body.
     if (
-      request.focusedButton &&
-      document.activeElement !== request.focusedButton &&
-      (request.focusedButton.isConnected || document.activeElement !== document.body)
+      previous &&
+      document.activeElement !== previous &&
+      (previous.isConnected || document.activeElement !== document.body)
     ) {
-      editFocus.current = null;
+      rowFocus.current = null;
       return;
     }
 
-    const button = editButtons.current.get(request.taskId);
-    const target = button?.getClientRects().length ? button : newTaskButton.current;
-    if (target && document.activeElement !== target) target.focus();
-
     const task = tasks.find(({ id }) => id === request.taskId);
-    if (task && request.isCompleted !== undefined && (task.status === "COMPLETED") !== request.isCompleted) {
-      request.focusedButton = target ?? undefined;
+    const isWaitingForMove = task && request.isCompleted !== undefined &&
+      (task.status === "COMPLETED") !== request.isCompleted;
+    if (request.target === "complete" && (request !== savedToggleFocus || isWaitingForMove)) return;
+
+    const control = request.target === "edit"
+      ? editButtons.current.get(request.taskId)
+      : completeInputs.current.get(request.taskId);
+    const target = control?.getClientRects().length ? control : newTaskButton.current;
+
+    if (request.target === "edit" && isWaitingForMove) {
+      request.focusedControl = target ?? undefined;
     } else {
-      editFocus.current = null;
+      rowFocus.current = null;
     }
-  }, [openForm, tasks]);
+    if (target && document.activeElement !== target) target.focus();
+  }, [openForm, tasks, savedToggleFocus]);
 
   function showForm(form: OpenForm) {
-    editFocus.current = null;
+    rowFocus.current = null;
     activeForm.current = form;
     setOpenForm(form);
   }
@@ -131,7 +161,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     activeForm.current = null;
     setOpenForm(null);
     if (form.type === "edit") {
-      editFocus.current = { taskId: form.taskId, isCompleted };
+      rowFocus.current = { target: "edit", taskId: form.taskId, isCompleted };
     } else {
       newTaskButton.current?.focus();
     }
@@ -149,9 +179,29 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     return isSaved;
   }
 
+  async function handleToggleComplete(task: Task, checked: boolean) {
+    const source = completeInputs.current.get(task.id);
+    const request: RowFocus | null = source && document.activeElement === source
+      ? { target: "complete", taskId: task.id, isCompleted: checked, source }
+      : null;
+    if (request) rowFocus.current = request;
+
+    const isSaved = await updateTask(task, { status: statusForCompleteToggle(checked) });
+    if (request && rowFocus.current === request) {
+      if (isSaved) setSavedToggleFocus(request);
+      else rowFocus.current = null;
+    }
+    return isSaved;
+  }
+
   function handleEditButtonRef(taskId: string, button: HTMLButtonElement | null) {
     if (button) editButtons.current.set(taskId, button);
     else editButtons.current.delete(taskId);
+  }
+
+  function handleCompleteInputRef(taskId: string, input: HTMLInputElement | null) {
+    if (input) completeInputs.current.set(taskId, input);
+    else completeInputs.current.delete(taskId);
   }
 
   function renderSection(sectionTasks: Task[], emptyMessage: string) {
@@ -166,6 +216,8 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
         onSaveEdit={(task, values) => editForm ? handleSaveEdit(editForm, task, values) : Promise.resolve(false)}
         onCancelEdit={() => { if (editForm) closeForm(editForm); }}
         onEditButtonRef={handleEditButtonRef}
+        onCompleteInputRef={handleCompleteInputRef}
+        onToggleComplete={handleToggleComplete}
       />
     );
   }

@@ -7,6 +7,7 @@ import {
   searchTasks,
   sortCompleted,
   sortUpcoming,
+  statusForCompleteToggle,
   toFormValues,
   toTaskPayload,
 } from "./tasks";
@@ -121,6 +122,16 @@ describe("sortCompleted", () => {
   });
 });
 
+describe("statusForCompleteToggle", () => {
+  it("marks a task Completed when checked", () => {
+    expect(statusForCompleteToggle(true)).toBe("COMPLETED");
+  });
+
+  it("returns a task to To Do when unchecked", () => {
+    expect(statusForCompleteToggle(false)).toBe("TODO");
+  });
+});
+
 describe("completedAtFor", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -140,6 +151,14 @@ describe("completedAtFor", () => {
 
   it("preserves the timestamp when a completed task stays completed", () => {
     expect(completedAtFor("COMPLETED", completed)).toBe(completed.completedAt);
+  });
+
+  it.each([null, undefined])("backfills a completed task with timestamp %j", (completedAt) => {
+    const now = new Date("2026-12-02T07:30:00Z");
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    expect(completedAtFor("COMPLETED", { status: "COMPLETED", completedAt }))
+      .toBe(now.toISOString());
   });
 
   it.each(["TODO", "IN_PROGRESS"] as const)("clears completion when saving as %s", (status) => {
