@@ -9,6 +9,8 @@ type TaskListProps = {
   tasks: readonly Task[];
   editingTaskId?: string;
   onEdit: (task: Task) => void;
+  /** Forwards the row's request to open delete confirmation. */
+  onDelete: (task: Task) => void;
   onSaveEdit: (task: Task, values: TaskFormValues) => Promise<boolean>;
   onCancelEdit: () => void;
   onEditButtonRef: (taskId: string, button: HTMLButtonElement | null) => void;
@@ -18,9 +20,9 @@ type TaskListProps = {
   onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Wires completion actions and edit forms, and reports row control refs for focus restoration. */
+/** Wires completion, editing, and delete confirmation, and reports row refs for focus restoration. */
 export function TaskList({
-  tasks, editingTaskId, onEdit, onSaveEdit, onCancelEdit, onEditButtonRef, onCompleteInputRef, onToggleComplete,
+  tasks, editingTaskId, onEdit, onDelete, onSaveEdit, onCancelEdit, onEditButtonRef, onCompleteInputRef, onToggleComplete,
 }: TaskListProps) {
   return (
     <ul className={styles.list} role="list">
@@ -32,6 +34,7 @@ export function TaskList({
             <TaskItem
               task={task}
               onEdit={onEdit}
+              onDelete={onDelete}
               editButtonRef={(button) => onEditButtonRef(task.id, button)}
               completeInputRef={(input) => onCompleteInputRef(task.id, input)}
               onToggleComplete={onToggleComplete}

@@ -1,9 +1,9 @@
 .row {
   display: grid;
-  grid-template-columns: var(--control-height) minmax(0, 1fr) var(--control-height);
+  grid-template-columns: var(--control-height) minmax(0, 1fr) repeat(2, var(--control-height));
   grid-template-areas:
-    "check content edit"
-    ". details details";
+    "check content edit delete"
+    ". details details details";
   align-items: start;
   gap: var(--space-1) var(--space-2);
   padding-block-end: var(--space-2);
@@ -11,9 +11,9 @@
 
 .row:has(.error) {
   grid-template-areas:
-    "check content edit"
-    ". details details"
-    ". error error";
+    "check content edit delete"
+    ". details details details"
+    ". error error error";
 }
 
 .check {
@@ -88,9 +88,9 @@
   cursor: pointer;
 }
 
-.edit {
+.edit,
+.delete {
   display: grid;
-  grid-area: edit;
   place-items: center;
   width: var(--control-height);
   height: var(--control-height);
@@ -102,8 +102,20 @@
   cursor: pointer;
 }
 
+.edit {
+  grid-area: edit;
+}
+
+.delete {
+  grid-area: delete;
+}
+
 .edit:hover {
   color: var(--color-text);
+}
+
+.delete:hover {
+  color: var(--color-danger);
 }
 
 .title {
