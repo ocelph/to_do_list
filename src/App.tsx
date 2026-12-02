@@ -59,6 +59,8 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [hasDeleteError, setHasDeleteError] = useState(false);
   const deleteRequest = useRef<DeleteRequest | null>(null);
+  const deletingTaskIds = useRef(new Set<string>());
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
   const activeForm = useRef<OpenForm | null>(null);
   const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const completeInputs = useRef(new Map<string, HTMLInputElement>());
@@ -105,6 +107,10 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   if (editForm && hasLoadedTasks && !tasks.some((task) => task.id === editForm.taskId)) {
     setOpenForm(null); // Close the form when the task was deleted elsewhere.
   }
+
+  // Close on a synced removal even if this browser has a delete in flight.
+  const isPendingDeleteRemoved = pendingDelete && hasLoadedTasks &&
+    !tasks.some(({ id }) => id === pendingDelete.id);
 
   // Restore Edit focus on close and again if observeQuery moves the row.
   // For completion, wait for both the save and the snapshot so focus goes straight to the destination.
@@ -216,7 +222,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   }
 
   function handleRequestDelete(task: Task) {
-    if (deleteRequest.current) return;
+    if (deleteRequest.current || deletingTaskIds.current.has(task.id)) return;
     deleteRequest.current = { task, isDeleting: false, didSucceed: false };
     setPendingDelete(task);
     setIsDeleting(false);
@@ -227,14 +233,19 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     const request = deleteRequest.current;
     if (!request || request.isDeleting || request.didSucceed) return;
     request.isDeleting = true;
+    deletingTaskIds.current.add(request.task.id);
     setIsDeleting(true);
     setHasDeleteError(false);
 
     const isDeleted = await deleteTask(request.task);
+    deletingTaskIds.current.delete(request.task.id);
     request.isDeleting = false;
     request.didSucceed = isDeleted;
-    // Escape can close the native modal mid-save. A late failure must leave it closed.
-    if (deleteRequest.current !== request) return;
+    // Escape can close the native modal mid-save. A late failure leaves it closed.
+    if (deleteRequest.current !== request) {
+      if (isDeleted && !deleteRequest.current) newTaskButton.current?.focus();
+      return;
+    }
 
     setIsDeleting(false);
     if (isDeleted) setPendingDelete(null);
@@ -247,6 +258,16 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     // Release the request once. A successful delete already cleared the dialog title.
     deleteRequest.current = null;
     if (!request.didSucceed) setPendingDelete(null);
+
+    const bin = deleteButtons.current.get(request.task.id);
+    // Restore explicitly after the native close lifts the modal's focus restriction.
+    const target = !request.didSucceed && bin?.getClientRects().length ? bin : newTaskButton.current;
+    target?.focus();
+  }
+
+  function handleDeleteButtonRef(taskId: string, button: HTMLButtonElement | null) {
+    if (button) deleteButtons.current.set(taskId, button);
+    else deleteButtons.current.delete(taskId);
   }
 
   function renderSection(sectionTasks: Task[], emptyMessage: string) {
@@ -259,6 +280,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
         editingTaskId={editForm?.taskId}
         onEdit={(task) => showForm({ type: "edit", taskId: task.id })}
         onDelete={handleRequestDelete}
+        onDeleteButtonRef={handleDeleteButtonRef}
         onSaveEdit={(task, values) => editForm ? handleSaveEdit(editForm, task, values) : Promise.resolve(false)}
         onCancelEdit={() => { if (editForm) closeForm(editForm); }}
         onEditButtonRef={handleEditButtonRef}
@@ -300,7 +322,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
         </TaskSection>
       </div>
       <DeleteDialog
-        taskTitle={pendingDelete?.title ?? null}
+        taskTitle={isPendingDeleteRemoved ? null : pendingDelete?.title ?? null}
         isDeleting={isDeleting}
         hasDeleteError={hasDeleteError}
         onConfirm={handleConfirmDelete}

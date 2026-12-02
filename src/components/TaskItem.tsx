@@ -17,14 +17,18 @@ type TaskItemProps = {
   /** Opens the confirmation dialog for this task. */
   onDelete: (task: Task) => void;
   editButtonRef: Ref<HTMLButtonElement>;
+  /** Exposes the bin button so the page can restore focus after dismissal. */
+  deleteButtonRef: Ref<HTMLButtonElement>;
   /** Exposes the checkbox so the page can restore focus after the task moves. */
   completeInputRef: Ref<HTMLInputElement>;
   /** Saves the requested checked state and resolves false on failure. */
   onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Renders keyboard-accessible task controls, including the action that opens delete confirmation. */
-export function TaskItem({ task, onEdit, onDelete, editButtonRef, completeInputRef, onToggleComplete }: TaskItemProps) {
+/** Renders keyboard-accessible task controls and exposes edit, completion, and delete refs for focus restoration. */
+export function TaskItem({
+  task, onEdit, onDelete, editButtonRef, deleteButtonRef, completeInputRef, onToggleComplete,
+}: TaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasToggleError, setHasToggleError] = useState(false);
@@ -111,6 +115,7 @@ export function TaskItem({ task, onEdit, onDelete, editButtonRef, completeInputR
       <button
         className={styles.delete}
         type="button"
+        ref={deleteButtonRef}
         aria-label={`Delete '${title}'`}
         title="Delete"
         onClick={() => onDelete(task)}
