@@ -1,3 +1,4 @@
+// Shows the signed-in account and its sign-out control.
 import styles from "./AppHeader.module.css";
 
 type AppHeaderProps = {
@@ -6,6 +7,7 @@ type AppHeaderProps = {
   onSignOut: (() => void) | undefined;
 };
 
+/** Shows the signed-in email or its lookup error and delegates sign-out to the caller. */
 export function AppHeader({ email, hasEmailError, onSignOut }: AppHeaderProps) {
   return (
     <header className={styles.header}>

@@ -1,3 +1,4 @@
+// Pure task rules shared by the UI and the Task API hook.
 import { todayLocal } from "./dates";
 
 export const TASK_STATUSES = ["TODO", "IN_PROGRESS", "COMPLETED"] as const;
@@ -20,6 +21,7 @@ export type TaskFields = {
 
 export type TaskSaveInput = Pick<TaskFields, "title" | "description" | "status" | "dueDate">;
 
+/** Uses empty strings for blank form fields. */
 export type TaskFormValues = {
   title: string;
   description: string;
@@ -27,6 +29,7 @@ export type TaskFormValues = {
   dueDate: string;
 };
 
+/** Prepares editable values, defaulting new tasks to To Do and blank fields. */
 export function toFormValues(task?: TaskSaveInput): TaskFormValues {
   return {
     title: task?.title ?? "",
@@ -36,6 +39,7 @@ export function toFormValues(task?: TaskSaveInput): TaskFormValues {
   };
 }
 
+/** Splits tasks into Upcoming and Completed by status (F9). */
 export function groupTasks<T extends Pick<TaskFields, "status">>(
   tasks: readonly T[],
 ): { upcoming: T[]; completed: T[] } {
@@ -50,10 +54,12 @@ export function groupTasks<T extends Pick<TaskFields, "status">>(
   return { upcoming, completed };
 }
 
+/** Checks whether an upcoming task is due before today in local time (F10). */
 export function isOverdue(task: Pick<TaskFields, "status" | "dueDate">): boolean {
   return task.status !== "COMPLETED" && !!task.dueDate && task.dueDate < todayLocal();
 }
 
+/** Returns a copy sorted by due date, with undated tasks last and ties in creation order (F9). */
 export function sortUpcoming<T extends Pick<TaskFields, "dueDate" | "createdAt">>(
   tasks: readonly T[],
 ): T[] {
@@ -61,6 +67,7 @@ export function sortUpcoming<T extends Pick<TaskFields, "dueDate" | "createdAt">
     const firstDate = first.dueDate || "";
     const secondDate = second.dueDate || "";
     if (firstDate === secondDate) {
+      // Compare instants because timestamps can use different precision or UTC offsets.
       return Date.parse(first.createdAt) - Date.parse(second.createdAt);
     }
     if (!firstDate) return 1;
@@ -69,6 +76,7 @@ export function sortUpcoming<T extends Pick<TaskFields, "dueDate" | "createdAt">
   });
 }
 
+/** Returns a copy sorted by completion time, newest first, with missing timestamps last (F14). */
 export function sortCompleted<T extends Pick<TaskFields, "completedAt">>(
   tasks: readonly T[],
 ): T[] {
@@ -79,6 +87,7 @@ export function sortCompleted<T extends Pick<TaskFields, "completedAt">>(
   });
 }
 
+/** Matches titles and descriptions against a trimmed, case-insensitive query (F16). */
 export function searchTasks<T extends Pick<TaskFields, "title" | "description">>(
   tasks: readonly T[],
   query: string,
@@ -93,6 +102,7 @@ export function searchTasks<T extends Pick<TaskFields, "title" | "description">>
   );
 }
 
+/** Records when a task enters Completed, preserves that time on edits, and clears it otherwise (F14). */
 export function completedAtFor(
   nextStatus: TaskStatus,
   existingTask?: Pick<TaskFields, "status" | "completedAt">,
@@ -103,6 +113,7 @@ export function completedAtFor(
   return (now ?? new Date()).toISOString();
 }
 
+/** Trims the title and converts blank optional fields to null so edits can clear saved values. */
 export function toTaskPayload(
   input: TaskSaveInput,
   existingTask?: Pick<TaskFields, "status" | "completedAt">,

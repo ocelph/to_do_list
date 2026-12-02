@@ -1,3 +1,4 @@
+// The only module that calls the Amplify Task API.
 import { useEffect, useState } from "react";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../amplify/data/resource";
@@ -15,6 +16,7 @@ async function saveMutation(
   try {
     const { data, errors } = await mutate();
     if (data && !errors?.length) return true;
+    // Keep API details in the console so callers can show a friendly message.
     console.error(`Could not ${action} task`, { data, errors });
   } catch (error) {
     console.error(`Could not ${action} task`, error);
@@ -29,6 +31,7 @@ function createTask(input: TaskInput): Promise<boolean> {
 function updateTask(task: Task, changes: Partial<TaskInput>): Promise<boolean> {
   return saveMutation("update", () => {
     const { id, title, description, status, dueDate } = task;
+    // Start with the saved values so a partial edit keeps the other fields.
     const input = { title, description, status, dueDate, ...changes };
     return client.models.Task.update({ id, ...toTaskPayload(input, task) });
   });
@@ -38,6 +41,8 @@ function deleteTask(task: Task): Promise<boolean> {
   return saveMutation("delete", () => client.models.Task.delete({ id: task.id }));
 }
 
+/** Subscribes to live tasks and tracks the initial sync.
+ * Mutation functions resolve false on failure so callers can show a readable error. */
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);

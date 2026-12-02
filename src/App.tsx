@@ -1,3 +1,4 @@
+// Defines the sign-in boundary and coordinates the signed-in task screen.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-react";
 import { fetchUserAttributes } from "aws-amplify/auth";
@@ -11,6 +12,7 @@ import styles from "./App.module.css";
 
 const AUTHENTICATOR_COMPONENTS = {
   ConfirmResetPassword: {
+    // Give users a way back to sign-in if they entered the wrong email (F11).
     Footer() {
       const { toSignIn } = useAuthenticator();
 
@@ -82,6 +84,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
 
     const request = editFocus.current;
     if (!request || openForm) return;
+    // Stop if the user moved focus. A moved row can leave focus on the page body.
     if (
       request.focusedButton &&
       document.activeElement !== request.focusedButton &&
@@ -123,6 +126,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   }
 
   function closeForm(form: OpenForm, isCompleted?: boolean) {
+    // A late save must leave a newer form open, even if it edits the same task.
     if (activeForm.current !== form) return;
     activeForm.current = null;
     setOpenForm(null);
@@ -201,6 +205,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
   );
 }
 
+/** Uses Amplify Authenticator to show the task screen after sign-in. */
 function App() {
   return (
     <Authenticator components={AUTHENTICATOR_COMPONENTS}>

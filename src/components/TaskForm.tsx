@@ -1,3 +1,4 @@
+// Shared form for creating and editing tasks.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Task } from "../hooks/useTasks";
 import { minDueDate } from "../lib/dates";
@@ -20,6 +21,8 @@ type TaskFormProps = {
 type FieldName = keyof TaskFormValues;
 const FIELD_ORDER: readonly FieldName[] = ["title", "description", "status", "dueDate"];
 
+/** Starts with defaults or the saved task values.
+ * The save callback resolves false when the form should keep the input and show an error. */
 export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
   const fieldPrefix = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -37,6 +40,7 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
 
   useLayoutEffect(() => {
     if (!invalidField.current) return;
+    // Focus after rendering so assistive technology can read the field’s error.
     const field = formRef.current?.elements.namedItem(invalidField.current);
     invalidField.current = undefined;
     if (field instanceof HTMLElement) field.focus();
@@ -66,6 +70,7 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Guard against another submit before React renders the disabled button.
     if (saveInProgress.current) return;
 
     const result = validateTask(values, task);
@@ -86,6 +91,7 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
     }
   }
 
+  // Use validateTask for consistent inline errors instead of browser validation popups.
   return (
     <form
       id={id}

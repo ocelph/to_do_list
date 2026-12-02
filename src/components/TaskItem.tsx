@@ -1,3 +1,4 @@
+// Displays a task summary and its row actions.
 import { useState, type Ref } from "react";
 import type { Task } from "../hooks/useTasks";
 import { formatDueDate } from "../lib/dates";
@@ -16,6 +17,7 @@ type TaskItemProps = {
   editButtonRef: Ref<HTMLButtonElement>;
 };
 
+/** Renders a task with keyboard-accessible description expansion and an edit-button ref. */
 export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { title, description, status, dueDate } = task;

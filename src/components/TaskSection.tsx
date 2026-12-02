@@ -1,3 +1,4 @@
+// Shared collapsible card for the Upcoming and Completed sections.
 import { useId, useState, type ReactNode } from "react";
 import styles from "./TaskSection.module.css";
 
@@ -7,6 +8,7 @@ type TaskSectionProps = {
   children: ReactNode;
 };
 
+/** Starts expanded and omits the count until the caller supplies one. */
 export function TaskSection({ heading, count, children }: TaskSectionProps) {
   const headingId = useId();
   const contentId = useId();
