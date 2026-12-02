@@ -12,11 +12,13 @@ type TaskListProps = {
   onSaveEdit: (task: Task, values: TaskFormValues) => Promise<boolean>;
   onCancelEdit: () => void;
   onEditButtonRef: (taskId: string, button: HTMLButtonElement | null) => void;
+  /** Forwards a completion change to the page and resolves false on failure. */
+  onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Replaces the active row with its edit form and reports button refs so the page can restore focus. */
+/** Connects row completion actions, swaps in the active edit form, and reports refs for restoring edit focus. */
 export function TaskList({
-  tasks, editingTaskId, onEdit, onSaveEdit, onCancelEdit, onEditButtonRef,
+  tasks, editingTaskId, onEdit, onSaveEdit, onCancelEdit, onEditButtonRef, onToggleComplete,
 }: TaskListProps) {
   return (
     <ul className={styles.list} role="list">
@@ -25,7 +27,12 @@ export function TaskList({
           {task.id === editingTaskId ? (
             <TaskForm task={task} onSave={(values) => onSaveEdit(task, values)} onCancel={onCancelEdit} />
           ) : (
-            <TaskItem task={task} onEdit={onEdit} editButtonRef={(button) => onEditButtonRef(task.id, button)} />
+            <TaskItem
+              task={task}
+              onEdit={onEdit}
+              editButtonRef={(button) => onEditButtonRef(task.id, button)}
+              onToggleComplete={onToggleComplete}
+            />
           )}
         </li>
       ))}

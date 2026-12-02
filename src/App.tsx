@@ -7,7 +7,7 @@ import { TaskForm } from "./components/TaskForm";
 import { TaskList } from "./components/TaskList";
 import { TaskSection } from "./components/TaskSection";
 import { useTasks, type Task } from "./hooks/useTasks";
-import { groupTasks, sortCompleted, sortUpcoming, type TaskFormValues } from "./lib/tasks";
+import { groupTasks, sortCompleted, sortUpcoming, statusForCompleteToggle, type TaskFormValues } from "./lib/tasks";
 import styles from "./App.module.css";
 
 const AUTHENTICATOR_COMPONENTS = {
@@ -149,6 +149,10 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
     return isSaved;
   }
 
+  function handleToggleComplete(task: Task, checked: boolean) {
+    return updateTask(task, { status: statusForCompleteToggle(checked) });
+  }
+
   function handleEditButtonRef(taskId: string, button: HTMLButtonElement | null) {
     if (button) editButtons.current.set(taskId, button);
     else editButtons.current.delete(taskId);
@@ -166,6 +170,7 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
         onSaveEdit={(task, values) => editForm ? handleSaveEdit(editForm, task, values) : Promise.resolve(false)}
         onCancelEdit={() => { if (editForm) closeForm(editForm); }}
         onEditButtonRef={handleEditButtonRef}
+        onToggleComplete={handleToggleComplete}
       />
     );
   }

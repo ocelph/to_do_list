@@ -1,5 +1,5 @@
 // Displays a task summary and its row actions.
-import { useState, type Ref } from "react";
+import { useRef, useState, type ChangeEvent, type Ref } from "react";
 import type { Task } from "../hooks/useTasks";
 import { formatDueDate } from "../lib/dates";
 import { isOverdue, STATUS_LABELS, type TaskStatus } from "../lib/tasks";
@@ -15,15 +15,38 @@ type TaskItemProps = {
   task: Task;
   onEdit: (task: Task) => void;
   editButtonRef: Ref<HTMLButtonElement>;
+  /** Saves the requested checked state and resolves false on failure. */
+  onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Renders a task with keyboard-accessible description expansion and an edit-button ref. */
-export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
+/** Renders a task with keyboard-accessible description expansion, completion and edit controls. */
+export function TaskItem({ task, onEdit, editButtonRef, onToggleComplete }: TaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasToggleError, setHasToggleError] = useState(false);
+  const saveInProgress = useRef(false);
   const { title, description, status, dueDate } = task;
+  const isCompleted = status === "COMPLETED";
+
+  // The native checkbox announces its checked state, so the accessible name stays the same.
+  const completeLabel = `Mark '${title}' complete`;
 
   function handleToggle() {
     setIsExpanded((wasExpanded) => !wasExpanded);
+  }
+
+  async function handleCompleteChange(event: ChangeEvent<HTMLInputElement>) {
+    // aria-disabled keeps focus on the checkbox. Guard activation before React renders.
+    if (saveInProgress.current) return;
+    saveInProgress.current = true;
+    setIsSaving(true);
+
+    try {
+      setHasToggleError(!(await onToggleComplete(task, event.currentTarget.checked)));
+    } finally {
+      saveInProgress.current = false;
+      setIsSaving(false);
+    }
   }
 
   const content = (
@@ -39,6 +62,18 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
 
   return (
     <div className={styles.row}>
+      <label className={styles.check}>
+        <input
+          className={styles.checkbox}
+          type="checkbox"
+          checked={isCompleted}
+          aria-label={completeLabel}
+          aria-disabled={isSaving || undefined}
+          title={isCompleted ? "Mark as not complete" : "Mark complete"}
+          onChange={handleCompleteChange}
+        />
+        <span className={styles.circle} aria-hidden="true" />
+      </label>
       {description ? (
         <button
           className={`${styles.content} ${styles.toggle}`}
@@ -68,6 +103,9 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
           <path d="m16 4 4 4M4 20l4-.8L21 6.2 17.8 3 4.8 16 4 20Z" />
         </svg>
       </button>
+      {hasToggleError && (
+        <p className={styles.error} role="alert">Couldn't update your task. Please try again.</p>
+      )}
     </div>
   );
 }
