@@ -15,12 +15,14 @@ type TaskItemProps = {
   task: Task;
   onEdit: (task: Task) => void;
   editButtonRef: Ref<HTMLButtonElement>;
+  /** Exposes the checkbox so the page can restore focus after the task moves. */
+  completeInputRef: Ref<HTMLInputElement>;
   /** Saves the requested checked state and resolves false on failure. */
   onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Renders a task with keyboard-accessible description expansion, completion and edit controls. */
-export function TaskItem({ task, onEdit, editButtonRef, onToggleComplete }: TaskItemProps) {
+/** Renders a task's keyboard-accessible controls and exposes the edit and completion refs. */
+export function TaskItem({ task, onEdit, editButtonRef, completeInputRef, onToggleComplete }: TaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasToggleError, setHasToggleError] = useState(false);
@@ -66,6 +68,7 @@ export function TaskItem({ task, onEdit, editButtonRef, onToggleComplete }: Task
         <input
           className={styles.checkbox}
           type="checkbox"
+          ref={completeInputRef}
           checked={isCompleted}
           aria-label={completeLabel}
           aria-disabled={isSaving || undefined}
