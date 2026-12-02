@@ -20,6 +20,22 @@ export type TaskFields = {
 
 export type TaskSaveInput = Pick<TaskFields, "title" | "description" | "status" | "dueDate">;
 
+export type TaskFormValues = {
+  title: string;
+  description: string;
+  status: TaskStatus;
+  dueDate: string;
+};
+
+export function toFormValues(task?: TaskSaveInput): TaskFormValues {
+  return {
+    title: task?.title ?? "",
+    description: task?.description ?? "",
+    status: task?.status ?? "TODO",
+    dueDate: task?.dueDate ?? "",
+  };
+}
+
 export function groupTasks<T extends Pick<TaskFields, "status">>(
   tasks: readonly T[],
 ): { upcoming: T[]; completed: T[] } {

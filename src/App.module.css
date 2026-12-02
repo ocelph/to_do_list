@@ -4,6 +4,23 @@
   padding: var(--space-5) var(--space-4);
 }
 
+.createTask {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.newTask {
+  justify-self: start;
+  min-height: var(--control-height);
+  padding-inline: var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
+}
+
 .sections {
   display: grid;
   align-items: start;
