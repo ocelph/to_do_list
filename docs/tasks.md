@@ -56,7 +56,7 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - Uses `validateTask()`; errors next to fields; Save disabled while saving; input kept on API error.
     - Done when: every Validation rule shows its message; editing only the title of a task with a past due date saves.
 
-- [ ] **8. Mark complete** `feat/complete-toggle` (F7, F14)
+- [x] **8. Mark complete** `feat/complete-toggle` (F7, F14)
     - Round checkbox with aria-label "Mark '<title>' complete"; sets `completedAt`; unticking sets status To Do and clears it.
     - Done when: ticking moves the task to Completed at the top; unticking moves it back.
 
