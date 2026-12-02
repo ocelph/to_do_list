@@ -1,7 +1,10 @@
+// Pure client-side validation for task forms.
 import { todayLocal } from "./dates";
 import { TASK_STATUSES, type TaskFields } from "./tasks";
 
+/** Maximum length of a trimmed title (F1). */
 export const MAX_TITLE_LENGTH = 120;
+/** Maximum length of a description, including whitespace (F2). */
 export const MAX_DESCRIPTION_LENGTH = 1000;
 
 export type TaskInput = {
@@ -11,11 +14,13 @@ export type TaskInput = {
   dueDate?: string | null;
 };
 
+/** Reports overall validity and messages keyed by invalid field. */
 export type TaskValidationResult = {
   isValid: boolean;
   errors: Partial<Record<keyof TaskInput, string>>;
 };
 
+/** Checks form values against the task rules, using the saved due date when editing. */
 export function validateTask(
   input: TaskInput,
   existingTask?: Pick<TaskFields, "dueDate">,
@@ -37,6 +42,7 @@ export function validateTask(
     errors.status = "Invalid status";
   }
 
+  // An unchanged past due date must still allow edits to other fields (F4).
   if (input.dueDate && input.dueDate !== existingTask?.dueDate && input.dueDate < todayLocal()) {
     errors.dueDate = "Due date can't be in the past";
   }
