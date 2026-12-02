@@ -12,6 +12,10 @@
   --color-danger: #C62828;
   --color-tag-bg: #F0F1F5;
   --color-danger-bg: #FDECEC;
+  --color-progress-bg: #E8EEFB;
+  --color-progress: #1E4FA8;
+  --color-success-bg: #E6F4EA;
+  --color-success: #1B6B35;
 
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-size-sm: 14px;

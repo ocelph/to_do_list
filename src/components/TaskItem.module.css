@@ -69,9 +69,19 @@
   border-radius: var(--radius-pill);
 }
 
-.status {
+.todo {
   background: var(--color-tag-bg);
   color: var(--color-text);
+}
+
+.inProgress {
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+}
+
+.completed {
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .dueDate {
