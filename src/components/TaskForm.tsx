@@ -96,7 +96,11 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
       onSubmit={handleSubmit}
     >
       <div className={styles.field}>
-        <label htmlFor={`${fieldPrefix}-title`}>Title</label>
+        <label htmlFor={`${fieldPrefix}-title`}>
+          Title{" "}
+          {/* Native required semantics already announce this hint for Title and Status. */}
+          <span className={styles.hint} aria-hidden="true">(required)</span>
+        </label>
         <input
           {...fieldProps("title")}
           ref={titleRef}
@@ -109,7 +113,9 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
         {renderError("title")}
       </div>
       <div className={styles.field}>
-        <label htmlFor={`${fieldPrefix}-description`}>Description</label>
+        <label htmlFor={`${fieldPrefix}-description`}>
+          Description{" "}<span className={styles.hint}>(optional)</span>
+        </label>
         <textarea
           {...fieldProps("description")}
           rows={3}
@@ -121,9 +127,12 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
       </div>
       <div className={styles.fieldPair}>
         <div className={styles.field}>
-          <label htmlFor={`${fieldPrefix}-status`}>Status</label>
+          <label htmlFor={`${fieldPrefix}-status`}>
+            Status{" "}<span className={styles.hint} aria-hidden="true">(required)</span>
+          </label>
           <select
             {...fieldProps("status")}
+            required
             value={values.status}
             onChange={(event) => {
               const value = event.currentTarget.value;
@@ -138,7 +147,9 @@ export function TaskForm({ id, task, onSave, onCancel }: TaskFormProps) {
           {renderError("status")}
         </div>
         <div className={styles.field}>
-          <label htmlFor={`${fieldPrefix}-dueDate`}>Due date</label>
+          <label htmlFor={`${fieldPrefix}-dueDate`}>
+            Due date{" "}<span className={styles.hint}>(optional)</span>
+          </label>
           <input
             {...fieldProps("dueDate")}
             type="date"
