@@ -7,6 +7,7 @@ import {
   searchTasks,
   sortCompleted,
   sortUpcoming,
+  statusForCompleteToggle,
   toFormValues,
   toTaskPayload,
 } from "./tasks";
@@ -118,6 +119,16 @@ describe("sortCompleted", () => {
     expect(result).toEqual([newer, sameTime, older, missing]);
     expect(result).not.toBe(input);
     expect(input).toEqual([missing, sameTime, older, newer]);
+  });
+});
+
+describe("statusForCompleteToggle", () => {
+  it("marks a task Completed when checked", () => {
+    expect(statusForCompleteToggle(true)).toBe("COMPLETED");
+  });
+
+  it("returns a task to To Do when unchecked", () => {
+    expect(statusForCompleteToggle(false)).toBe("TODO");
   });
 });
 

@@ -102,6 +102,11 @@ export function searchTasks<T extends Pick<TaskFields, "title" | "description">>
   );
 }
 
+/** Maps a checked box to Completed and an unchecked box back to To Do (F7). */
+export function statusForCompleteToggle(checked: boolean): TaskStatus {
+  return checked ? "COMPLETED" : "TODO";
+}
+
 /** Keeps or supplies a timestamp for Completed tasks and clears it for other statuses (F14). */
 export function completedAtFor(
   nextStatus: TaskStatus,
