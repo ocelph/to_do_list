@@ -1,15 +1,20 @@
 .row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "content edit"
+    "details details";
+  align-items: start;
+  gap: var(--space-1) var(--space-2);
+  padding-block-end: var(--space-2);
 }
 
 .content {
   display: grid;
-  flex: 1;
+  grid-area: content;
   min-width: 0;
   gap: var(--space-1);
-  padding: var(--space-2) 0;
+  padding: var(--space-2) 0 0;
   overflow-wrap: anywhere;
 }
 
@@ -24,7 +29,7 @@
 
 .edit {
   display: grid;
-  flex: none;
+  grid-area: edit;
   place-items: center;
   width: var(--control-height);
   height: var(--control-height);
@@ -57,6 +62,7 @@
 
 .details {
   display: flex;
+  grid-area: details;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -85,6 +91,8 @@
 }
 
 .dueDate {
+  margin-inline-start: auto;
+  padding-inline-end: var(--space-3);
   color: var(--color-text-muted);
 }
 

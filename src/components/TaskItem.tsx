@@ -32,11 +32,6 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
           {description}
         </span>
       )}
-      <span className={styles.details}>
-        <span className={`${styles.status} ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>
-        {dueDate && <time className={styles.dueDate} dateTime={dueDate}>Due {formatDueDate(dueDate)}</time>}
-        {isOverdue(task) && <span className={styles.overdue}>Overdue</span>}
-      </span>
     </>
   );
 
@@ -54,6 +49,11 @@ export function TaskItem({ task, onEdit, editButtonRef }: TaskItemProps) {
       ) : (
         <div className={styles.content}>{content}</div>
       )}
+      <div className={styles.details}>
+        <span className={`${styles.status} ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>
+        {isOverdue(task) && <span className={styles.overdue}>Overdue</span>}
+        {dueDate && <time className={styles.dueDate} dateTime={dueDate}>Due {formatDueDate(dueDate)}</time>}
+      </div>
       <button
         className={styles.edit}
         type="button"
