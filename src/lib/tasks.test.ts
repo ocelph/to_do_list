@@ -142,6 +142,14 @@ describe("completedAtFor", () => {
     expect(completedAtFor("COMPLETED", completed)).toBe(completed.completedAt);
   });
 
+  it.each([null, undefined])("backfills a completed task with timestamp %j", (completedAt) => {
+    const now = new Date("2026-12-02T07:30:00Z");
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    expect(completedAtFor("COMPLETED", { status: "COMPLETED", completedAt }))
+      .toBe(now.toISOString());
+  });
+
   it.each(["TODO", "IN_PROGRESS"] as const)("clears completion when saving as %s", (status) => {
     expect(completedAtFor(status, completed)).toBeNull();
     expect(completedAtFor(status)).toBeNull();

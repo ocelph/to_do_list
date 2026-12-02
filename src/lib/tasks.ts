@@ -102,14 +102,17 @@ export function searchTasks<T extends Pick<TaskFields, "title" | "description">>
   );
 }
 
-/** Records when a task enters Completed, preserves that time on edits, and clears it otherwise (F14). */
+/** Keeps or supplies a timestamp for Completed tasks and clears it for other statuses (F14). */
 export function completedAtFor(
   nextStatus: TaskStatus,
   existingTask?: Pick<TaskFields, "status" | "completedAt">,
   now?: Date,
 ): string | null {
   if (nextStatus !== "COMPLETED") return null;
-  if (existingTask?.status === "COMPLETED") return existingTask.completedAt ?? null;
+  if (existingTask?.status === "COMPLETED" && existingTask.completedAt != null) {
+    return existingTask.completedAt;
+  }
+  // Backfill missing timestamps on save so older completed tasks can sort by completion time.
   return (now ?? new Date()).toISOString();
 }
 
