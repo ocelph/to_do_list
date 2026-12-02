@@ -9,18 +9,23 @@ type TaskListProps = {
   tasks: readonly Task[];
   editingTaskId?: string;
   onEdit: (task: Task) => void;
+  /** Forwards the row's request to open delete confirmation. */
+  onDelete: (task: Task) => void;
   onSaveEdit: (task: Task, values: TaskFormValues) => Promise<boolean>;
   onCancelEdit: () => void;
   onEditButtonRef: (taskId: string, button: HTMLButtonElement | null) => void;
+  /** Registers each bin button so dismissal can return focus to the right row. */
+  onDeleteButtonRef: (taskId: string, button: HTMLButtonElement | null) => void;
   /** Registers the checkbox by task ID so focus can follow it across cards. */
   onCompleteInputRef: (taskId: string, input: HTMLInputElement | null) => void;
   /** Forwards a completion change to the page and resolves false on failure. */
   onToggleComplete: (task: Task, checked: boolean) => Promise<boolean>;
 };
 
-/** Wires completion actions and edit forms, and reports row control refs for focus restoration. */
+/** Wires completion, editing, and delete confirmation, and reports row refs for focus restoration. */
 export function TaskList({
-  tasks, editingTaskId, onEdit, onSaveEdit, onCancelEdit, onEditButtonRef, onCompleteInputRef, onToggleComplete,
+  tasks, editingTaskId, onEdit, onDelete, onSaveEdit, onCancelEdit,
+  onEditButtonRef, onDeleteButtonRef, onCompleteInputRef, onToggleComplete,
 }: TaskListProps) {
   return (
     <ul className={styles.list} role="list">
@@ -32,7 +37,9 @@ export function TaskList({
             <TaskItem
               task={task}
               onEdit={onEdit}
+              onDelete={onDelete}
               editButtonRef={(button) => onEditButtonRef(task.id, button)}
+              deleteButtonRef={(button) => onDeleteButtonRef(task.id, button)}
               completeInputRef={(input) => onCompleteInputRef(task.id, input)}
               onToggleComplete={onToggleComplete}
             />
