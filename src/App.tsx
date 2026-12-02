@@ -2,7 +2,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Authenticator, Button, Flex, useAuthenticator } from "@aws-amplify/ui-react";
 import { fetchUserAttributes } from "aws-amplify/auth";
 import { AppHeader } from "./components/AppHeader";
-import { DevTaskPanel } from "./components/DevTaskPanel";
 import { TaskForm } from "./components/TaskForm";
 import { TaskList } from "./components/TaskList";
 import { TaskSection } from "./components/TaskSection";
@@ -37,7 +36,7 @@ type EditFocus = {
 };
 
 function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
-  const { tasks, isLoading, loadError, createTask, updateTask, deleteTask } = useTasks();
+  const { tasks, isLoading, loadError, createTask, updateTask } = useTasks();
   const [email, setEmail] = useState<string>();
   const [hasEmailError, setHasEmailError] = useState(false);
   const [openForm, setOpenForm] = useState<OpenForm | null>(null);
@@ -198,14 +197,6 @@ function SignedInView({ onSignOut }: { onSignOut?: () => void }) {
           {renderSection(sortCompleted(completed), "No completed tasks yet")}
         </TaskSection>
       </div>
-      {import.meta.env.DEV && (
-        <DevTaskPanel
-          tasks={tasks}
-          createTask={createTask}
-          updateTask={updateTask}
-          deleteTask={deleteTask}
-        />
-      )}
     </main>
   );
 }
