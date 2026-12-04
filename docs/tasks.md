@@ -60,11 +60,11 @@ Then review the diff, run the manual checks, commit, open the PR, merge.
     - Round checkbox with aria-label "Mark '<title>' complete"; sets `completedAt`; unticking sets status To Do and clears it.
     - Done when: ticking moves the task to Completed at the top; unticking moves it back.
 
-- [ ] **9. Delete with confirmation** `feat/delete-dialog` (F8)
+- [x] **9. Delete with confirmation** `feat/delete-dialog` (F8)
     - Native `<dialog>` as described in Screens → Delete; focus on Cancel; Escape and backdrop cancel; focus returns afterwards.
     - Done when: nothing is deleted without pressing Delete; works with keyboard only.
 
-- [ ] **10. Deploy checkpoint** (`main`) (D1, D2, N5)
+- [x] **10. Deploy checkpoint** (`main`) (D1, D2, N5)
     - Merge all Must PRs; Amplify build green; open the live URL in a private window and on your phone.
     - Sign up as a new user; run every Must requirement; sign in as a second user and confirm they see none of the first user's tasks.
 
